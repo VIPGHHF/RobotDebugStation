@@ -71,7 +71,7 @@ namespace RobotDebugStation
                         { "serverInfo", new Dictionary<string, object>
                             {
                                 { "name", "robot-debug-station" },
-                                { "version", "0.3.1" },
+                                { "version", "0.3.2" },
                                 { "instructions", "Read-only local access to Robot Debug Station data, explainable health scores, LQR trends, spectra, and exported sessions. All analysis runs locally." }
                             }
                         }

@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dist = Join-Path $root "dist\RobotDebugStation"
-$version = "0.3.1"
+$version = "0.3.2"
 
 Push-Location $root
 try {
@@ -16,22 +16,22 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "MCP build failed." }
 
     New-Item -ItemType Directory -Path $dist -Force | Out-Null
-    $buildDir = Join-Path $root "bin\$Configuration\net48"
-    Copy-Item -LiteralPath (Join-Path $buildDir "RobotDebugStation.exe") -Destination $dist -Force
-    Copy-Item -LiteralPath (Join-Path $buildDir "RobotDebugStation.Mcp.exe") -Destination $dist -Force
-    Copy-Item -LiteralPath (Join-Path $root "DIST_README.md") -Destination (Join-Path $dist "README.md") -Force
-    $optionalDocs = @(
+    $internalDocs = @(
         "WORKBUDDY_HANDOFF.md",
         "CODEX_HANDOFF_0.2.0.md",
         "CODEX_HANDOFF_0.2.1.md",
         "CODEX_HANDOFF_0.3.0.md"
     )
-    foreach ($doc in $optionalDocs) {
-        $source = Join-Path $root $doc
-        if (Test-Path -LiteralPath $source -PathType Leaf) {
-            Copy-Item -LiteralPath $source -Destination $dist -Force
+    foreach ($doc in $internalDocs) {
+        $stale = Join-Path $dist $doc
+        if (Test-Path -LiteralPath $stale -PathType Leaf) {
+            Remove-Item -LiteralPath $stale -Force
         }
     }
+    $buildDir = Join-Path $root "bin\$Configuration\net48"
+    Copy-Item -LiteralPath (Join-Path $buildDir "RobotDebugStation.exe") -Destination $dist -Force
+    Copy-Item -LiteralPath (Join-Path $buildDir "RobotDebugStation.Mcp.exe") -Destination $dist -Force
+    Copy-Item -LiteralPath (Join-Path $root "DIST_README.md") -Destination (Join-Path $dist "README.md") -Force
     Copy-Item -LiteralPath (Join-Path $root "THIRD_PARTY_NOTICES.md") -Destination $dist -Force
     Copy-Item -LiteralPath (Join-Path $root "Assets\Icons\FLUENTUI_EMOJI_LICENSE.txt") -Destination $dist -Force
     Copy-Item -LiteralPath (Join-Path $root "mcp.codex.toml.example") -Destination $dist -Force

@@ -96,7 +96,7 @@ namespace RobotDebugStation
             manifest["format"] = "RobotDebugStation.Session";
             manifest["version"] = 1;
             manifest["created_at"] = DateTime.Now.ToString("O", CultureInfo.InvariantCulture);
-            manifest["app_version"] = "0.3.1";
+            manifest["app_version"] = "0.3.2";
             manifest["source_name"] = data.SourceName;
             manifest["source_path"] = data.SourcePath;
             manifest["captured_at"] = data.CapturedAt.ToString("O", CultureInfo.InvariantCulture);
@@ -180,7 +180,7 @@ namespace RobotDebugStation
             Dictionary<string, object> root = new Dictionary<string, object>();
             root["format"] = "RobotDebugStation.State";
             root["version"] = 1;
-            root["app_version"] = "0.3.1";
+            root["app_version"] = "0.3.2";
             root["updated_at"] = DateTime.Now.ToString("O", CultureInfo.InvariantCulture);
             root["pid"] = System.Diagnostics.Process.GetCurrentProcess().Id;
             root["connection"] = connection ?? "";

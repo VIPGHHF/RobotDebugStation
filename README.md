@@ -8,7 +8,7 @@
 
 [![build-and-test](https://github.com/VIPGHHF/RobotDebugStation/actions/workflows/build.yml/badge.svg)](https://github.com/VIPGHHF/RobotDebugStation/actions/workflows/build.yml)
 
-![Robot Debug Station 0.3.1](docs/robot_debug_station_0.3.1.png)
+![Robot Debug Station 0.3.2](docs/robot_debug_station_0.3.2.png)
 
 ## 为什么做这个工具
 
@@ -55,7 +55,7 @@ Robot Debug Station 的核心原则是：
 - 无需 Python、Qt、numpy 或网络服务。
 
 从 [Releases](https://github.com/VIPGHHF/RobotDebugStation/releases) 下载
-`RobotDebugStation-v0.3.1-win64.zip`，解压后双击：
+`RobotDebugStation-v0.3.2-win64.zip`，解压后双击：
 
 ```text
 RobotDebugStation.exe
