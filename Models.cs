@@ -176,7 +176,15 @@ namespace RobotDebugStation
         public double CurrentXmm { get; set; }
         public double XSpanMm { get; set; }
         public double XMaxAbsMm { get; set; }
+        public double SignedDisplacementMm { get; set; }
+        public double PathLengthMm { get; set; }
+        public double DisplacementRateCmMin { get; set; }
         public double XSlopeMmPerSec { get; set; }
+        public double SteadyStartSeconds { get; set; }
+        public double SteadyWindowSeconds { get; set; }
+        public int SteadySampleCount { get; set; }
+        public double SteadyMaxAbsXmm { get; set; }
+        public double SteadyXSatRatio { get; set; }
         public double PredictedLimitSeconds { get; set; }
         public bool Diverging { get; set; }
         public double ActiveRatio { get; set; }

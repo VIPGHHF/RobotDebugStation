@@ -828,7 +828,7 @@ namespace RobotDebugStation
 
             PausePlayback();
             string mode = plot.Mode == PlotMode.Spectrum ? "频谱" : "多通道波形";
-            string title = "Robot Debug Station 0.3.0 · " + mode + " · " + _data.SourceName;
+            string title = "Robot Debug Station 0.3.1 · " + mode + " · " + _data.SourceName;
             StringBuilder channels = new StringBuilder();
             foreach (string key in _selected.Take(6))
             {

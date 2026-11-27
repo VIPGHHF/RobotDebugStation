@@ -7,7 +7,7 @@ namespace RobotDebugStation
 {
     internal static class HealthEvaluator
     {
-        public static HealthReport Evaluate(DataSet data, double expectedHz = 100.0)
+        public static HealthReport Evaluate(DataSet data, double expectedHz = 90.0)
         {
             HealthReport report = new HealthReport();
             if (data == null || data.Count < 2)
@@ -25,7 +25,7 @@ namespace RobotDebugStation
             double rateError = expectedHz > 0.0 ? Math.Abs(measuredHz - expectedHz) / expectedHz : 0.0;
             Add(report, "采样帧率", rateError < 0.10, rateError >= 0.25,
                 measuredHz.ToString("F1", CultureInfo.InvariantCulture) + " Hz",
-                "100 Hz ±10%",
+                expectedHz.ToString("F0", CultureInfo.InvariantCulture) + " Hz ±10%",
                 "检查主循环、WiFi 发送任务和电池状态。");
 
             int uniqueTimestamps = CountUniqueTimeTicks(robotTime);
@@ -107,31 +107,55 @@ namespace RobotDebugStation
                 trend.GateBlockRatio <= 0.05
                     ? "交接门限没有持续拦截。"
                     : "摆幅过大或起立交接未完成，先稳住起立过程。");
-            bool positionSafe = trend.XSatRatio <= 0.10 && trend.XMaxAbsMm <= 20.0;
-            AddLqr(report, "位置饱和/越界", positionSafe, true,
-                Percent(trend.XSatRatio) + " · |x|max " +
-                trend.XMaxAbsMm.ToString("F1", CultureInfo.InvariantCulture) + " mm",
-                "饱和 ≤ 10% 且 |x| ≤ 20 mm",
-                positionSafe
-                    ? "位置状态未饱和，且没有越过 2 cm 工程判据。"
-                    : "位置通道顶到限幅或越过 2 cm，后续数据不能证明 LQR 能回中。");
+            if (trend.SteadySampleCount > 0)
+            {
+                bool positionSafe = trend.SteadyXSatRatio <= 0.10 &&
+                                    trend.SteadyMaxAbsXmm <= 20.0;
+                AddLqr(report, "稳态位置饱和/越界", positionSafe, true,
+                    Percent(trend.SteadyXSatRatio) + " · |x|max " +
+                    trend.SteadyMaxAbsXmm.ToString("F1", CultureInfo.InvariantCulture) + " mm",
+                    "稳态饱和 ≤ 10% 且 |x| ≤ 20 mm",
+                    positionSafe
+                        ? "稳态位置未饱和，且没有越过 2 cm 工程判据。"
+                        : "稳态位置顶到限幅或越过 2 cm，后续数据不能证明 LQR 能回中。");
+            }
+            else
+            {
+                AddLqr(report, "稳态位置饱和/越界", true, false,
+                    trend.HasTrim ? "学习期/未收敛" : "无稳态样本",
+                    "学习期不评位置；稳态需 |x| ≤ 20 mm",
+                    "延长测试，待 trim 收敛后再评价位置。",
+                    false);
+            }
             AddLqr(report, "LQR 关闭占比", trend.ScaleZeroRatio <= 0.0, true,
                 Percent(trend.ScaleZeroRatio), "0%",
                 trend.ScaleZeroRatio <= 0.0
                     ? "启动窗口没有混入 PID 段。"
                     : "这段数据含 PID 帧，不能把漂移或稳定归因于 LQR。");
 
-            double driftCmMin = Math.Abs(trend.XSlopeMmPerSec) * 6.0;
-            bool shortRunDisplacementOk = trend.WindowSeconds <= 60.0 &&
-                                          trend.XMaxAbsMm <= 10.0 &&
-                                          trend.XSatRatio <= 0.10;
-            bool driftPassed = driftCmMin <= 0.5 || shortRunDisplacementOk;
-            AddLqr(report, "位移速率", driftPassed, true,
-                driftCmMin.ToString("F3", CultureInfo.InvariantCulture) + " cm/min",
-                "≤ 0.5 cm/min；≤ 60 s 短测允许总位移 ≤ 1 cm",
-                driftPassed
-                    ? "位置积分状态没有持续漂移。"
-                    : "正在漂移；结合 x_pos、trim_int 和 v_ms 判断是偏置还是门限问题。");
+            double signedDisplacementCm = trend.SignedDisplacementMm / 10.0;
+            if (trend.WindowSeconds < 60.0)
+            {
+                bool shortPass = Math.Abs(signedDisplacementCm) <= 2.0;
+                AddLqr(report, "短测绝对位移", shortPass, true,
+                    signedDisplacementCm.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture) + " cm",
+                    "|∫v_ms dt| ≤ 2 cm",
+                    shortPass
+                        ? "短测有符号位移在 2 cm 内。"
+                        : "短测已越过 2 cm；检查偏置符号和 LQR/PID 状态。");
+            }
+            else
+            {
+                double driftCmMin = Math.Abs(trend.DisplacementRateCmMin);
+                bool driftPassed = driftCmMin <= 0.5;
+                AddLqr(report, "位移速率", driftPassed, true,
+                    driftCmMin.ToString("F3", CultureInfo.InvariantCulture) + " cm/min · ∫v=" +
+                    signedDisplacementCm.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture) + " cm",
+                    "|∫v_ms dt / t| ≤ 0.5 cm/min",
+                    driftPassed
+                        ? "有符号位移速率没有持续漂移。"
+                        : "正在漂移；结合 trim_int 和 v_ms 判断是偏置还是门限问题。");
+            }
             AddLqr(report, "Pitch 波动", trend.PitchSigmaDeg <= 0.5, false,
                 trend.PitchSigmaDeg.ToString("F3", CultureInfo.InvariantCulture) + "°",
                 "σ ≤ 0.5°",
@@ -161,9 +185,10 @@ namespace RobotDebugStation
             bool critical,
             string measured,
             string criterion,
-            string advice)
+            string advice,
+            bool available = true)
         {
-            Add(report, name, passed, critical, measured, criterion, advice);
+            Add(report, name, passed, critical, measured, criterion, advice, available);
             HealthCheck check = report.Checks[report.Checks.Count - 1];
             check.IsLqr = true;
             check.PassedAdvice = passed ? advice : null;

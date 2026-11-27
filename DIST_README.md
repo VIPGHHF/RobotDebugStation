@@ -1,4 +1,4 @@
-# Robot Debug Station 0.3.0
+# Robot Debug Station 0.3.1
 
 双击 `RobotDebugStation.exe` 运行。内置历史样本会自动载入。
 

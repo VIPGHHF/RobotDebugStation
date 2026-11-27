@@ -96,7 +96,7 @@ namespace RobotDebugStation
             manifest["format"] = "RobotDebugStation.Session";
             manifest["version"] = 1;
             manifest["created_at"] = DateTime.Now.ToString("O", CultureInfo.InvariantCulture);
-            manifest["app_version"] = "0.3.0";
+            manifest["app_version"] = "0.3.1";
             manifest["source_name"] = data.SourceName;
             manifest["source_path"] = data.SourcePath;
             manifest["captured_at"] = data.CapturedAt.ToString("O", CultureInfo.InvariantCulture);
@@ -180,7 +180,7 @@ namespace RobotDebugStation
             Dictionary<string, object> root = new Dictionary<string, object>();
             root["format"] = "RobotDebugStation.State";
             root["version"] = 1;
-            root["app_version"] = "0.3.0";
+            root["app_version"] = "0.3.1";
             root["updated_at"] = DateTime.Now.ToString("O", CultureInfo.InvariantCulture);
             root["pid"] = System.Diagnostics.Process.GetCurrentProcess().Id;
             root["connection"] = connection ?? "";
@@ -357,7 +357,15 @@ namespace RobotDebugStation
                 { "x_current_mm", trend.CurrentXmm },
                 { "x_span_mm", trend.XSpanMm },
                 { "x_max_abs_mm", trend.XMaxAbsMm },
+                { "signed_displacement_mm", trend.SignedDisplacementMm },
+                { "path_length_mm", trend.PathLengthMm },
+                { "displacement_rate_cm_min", trend.DisplacementRateCmMin },
                 { "x_slope_mm_s", trend.XSlopeMmPerSec },
+                { "steady_start_s", trend.SteadyStartSeconds },
+                { "steady_window_s", trend.SteadyWindowSeconds },
+                { "steady_sample_count", trend.SteadySampleCount },
+                { "steady_x_max_abs_mm", trend.SteadyMaxAbsXmm },
+                { "steady_x_sat_ratio", trend.SteadyXSatRatio },
                 { "predicted_limit_s", double.IsNaN(trend.PredictedLimitSeconds) ? (object)null : trend.PredictedLimitSeconds },
                 { "pitch_sigma_deg", trend.PitchSigmaDeg },
                 { "v_ms_median", trend.VmsMedian },

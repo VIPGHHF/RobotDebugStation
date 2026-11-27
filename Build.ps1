@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dist = Join-Path $root "dist\RobotDebugStation"
-$version = "0.3.0"
+$version = "0.3.1"
 
 Push-Location $root
 try {

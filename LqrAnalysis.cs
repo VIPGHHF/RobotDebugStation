@@ -82,8 +82,9 @@ namespace RobotDebugStation
                         trimIndices.First(), trimIndices.Last());
                     List<int> recentTrim = trimIndices.Where(i => i >= cutoff).ToList();
                     trend.TrimSlopeDegPerSec = Slope(data.Time, trim, recentTrim);
-                    trend.TrimConverged = Math.Abs(trend.TrimSlopeDegPerSec) < 0.02;
                     trend.TrimSaturated = Math.Abs(trend.TrimDeg) >= 1.98;
+                    trend.TrimConverged = Math.Abs(trend.TrimSlopeDegPerSec) < 0.02 &&
+                                          !trend.TrimSaturated;
                     trend.TrimStatus = trend.TrimConverged
                         ? "已收敛（" + trend.TrimSlopeDegPerSec.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture) + " °/s）"
                         : "仍在学习（" + trend.TrimSlopeDegPerSec.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture) + " °/s）";
@@ -99,6 +100,7 @@ namespace RobotDebugStation
             double[] vms = data.GetChannel("v_ms");
             if (vms != null)
             {
+                IntegrateDisplacement(trend, data.Time, vms, active);
                 List<double> values = active
                     .Where(i => i < vms.Length && !double.IsNaN(vms[i]))
                     .Select(i => Math.Abs(vms[i]))
@@ -111,8 +113,71 @@ namespace RobotDebugStation
                 }
             }
 
+            BuildSteadyWindow(trend, data, active);
             trend.Summary = BuildSummary(trend);
             return trend;
+        }
+
+        private static void IntegrateDisplacement(
+            LqrTrend trend,
+            double[] time,
+            double[] vms,
+            IList<int> indices)
+        {
+            double displacementMm = 0.0;
+            double pathLengthMm = 0.0;
+            for (int position = 1; position < indices.Count; position++)
+            {
+                int previous = indices[position - 1];
+                int current = indices[position];
+                if (previous >= vms.Length || current >= vms.Length)
+                    continue;
+                if (double.IsNaN(vms[previous]) || double.IsNaN(vms[current]))
+                    continue;
+                double dt = time[current] - time[previous];
+                if (dt <= 0.0 || dt > 0.2)
+                    continue;
+                double distanceMm = (vms[previous] + vms[current]) * 0.5 * dt * 1000.0;
+                displacementMm += distanceMm;
+                pathLengthMm += Math.Abs(distanceMm);
+            }
+            trend.SignedDisplacementMm = displacementMm;
+            trend.PathLengthMm = pathLengthMm;
+            if (trend.WindowSeconds > 0.0)
+                trend.DisplacementRateCmMin =
+                    displacementMm / 10.0 / (trend.WindowSeconds / 60.0);
+        }
+
+        private static void BuildSteadyWindow(LqrTrend trend, DataSet data, IList<int> active)
+        {
+            if (active.Count < 2)
+                return;
+            double steadyStart = data.Time[active.First()];
+            if (trend.HasTrim)
+            {
+                // T33 starts learning from zero. Position is not scored during
+                // the learning window, and stays unscored until trim converges.
+                steadyStart += 30.0;
+                if (!trend.TrimConverged || trend.TrimSaturated)
+                    return;
+            }
+            List<int> steady = active.Where(i => data.Time[i] >= steadyStart).ToList();
+            double[] x = data.GetChannel("x_pos_mm");
+            if (steady.Count < 2 || x == null)
+                return;
+            trend.SteadyStartSeconds = steadyStart;
+            trend.SteadyWindowSeconds = data.Time[steady.Last()] - data.Time[steady.First()];
+            trend.SteadySampleCount = steady.Count;
+            double[] state = data.GetChannel("lqr_state");
+            if (state != null)
+                trend.SteadyXSatRatio = Ratio(
+                    steady.Where(i => i < state.Length && !double.IsNaN(state[i])).ToList(),
+                    i => ((int)state[i] & 0x04) != 0);
+            trend.SteadyMaxAbsXmm = steady
+                .Where(i => i < x.Length && !double.IsNaN(x[i]))
+                .Select(i => Math.Abs(x[i]))
+                .DefaultIfEmpty(0.0)
+                .Max();
         }
 
         private static void BuildPrediction(
@@ -189,7 +254,8 @@ namespace RobotDebugStation
         private static string BuildSummary(LqrTrend trend)
         {
             string x = "x=" + trend.CurrentXmm.ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) +
-                       " mm，斜率 " + trend.XSlopeMmPerSec.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture) + " mm/s";
+                       " mm，∫v=" + (trend.SignedDisplacementMm / 10.0).ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture) +
+                       " cm，速率 " + trend.DisplacementRateCmMin.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture) + " cm/min";
             string trim = trend.HasTrim
                 ? "trim=" + trend.TrimDeg.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture) + "° · " + trend.TrimStatus
                 : trend.TrimStatus;

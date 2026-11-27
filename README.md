@@ -6,7 +6,7 @@
 
 项目地址：<https://github.com/VIPGHHF/RobotDebugStation>
 
-![Robot Debug Station 0.3.0](docs/robot_debug_station_0.3.0.png)
+![Robot Debug Station 0.3.1](docs/robot_debug_station_0.3.1.png)
 
 ## 为什么做这个工具
 
@@ -38,6 +38,7 @@ Robot Debug Station 的核心原则是：
   - 持续发散告警；
   - `trim_int` 收敛判断；
   - 车身速度 `v_ms` 派生。
+  - 有符号位移 `∫v_ms dt`、路径长和速率。
 - 当前视口 PNG 导出，标题包含会话名、固件 SHA、时间范围、通道、峰值和 σ。
 - 会话导出：`samples.csv`、`manifest.json`、`events.jsonl`。
 - 本地只读 MCP stdio 服务，可供 Codex、WorkBuddy 或其他 Agent 调用。
@@ -52,7 +53,7 @@ Robot Debug Station 的核心原则是：
 - 无需 Python、Qt、numpy 或网络服务。
 
 从 [Releases](https://github.com/VIPGHHF/RobotDebugStation/releases) 下载
-`RobotDebugStation-v0.3.0-win64.zip`，解压后双击：
+`RobotDebugStation-v0.3.1-win64.zip`，解压后双击：
 
 ```text
 RobotDebugStation.exe
@@ -183,14 +184,15 @@ LQR 检查仅在 `up_start=1` 的窗口内建立，并以 `lqr_active=1` 的样�
 
 - LQR 生效占比 ≥ 95%；
 - 门限拦截 ≤ 5%；
-- 位置饱和 ≤ 10%，且 `|x_pos|` 不超过 2 cm；
+- 稳态位置饱和 ≤ 10%，且稳态 `|x_pos|` 不超过 2 cm；
 - 启动窗口不得混入 `scale_zero=1` 的 PID 帧；
-- 位移速率 ≤ 0.5 cm/min；
+- 长时间测试的位移速率用 `∫v_ms dt` 计算，必须 ≤ 0.5 cm/min；
 - Pitch σ ≤ 0.5°；
 - `trim_int` 末 10 秒斜率绝对值 < 0.02°/s，且未贴 ±2° 限幅。
 
-对不超过 60 秒且总位移不超过 1 cm 的短测，位移项允许作为短测验收；
-更长的测试仍按 0.5 cm/min 判断。
+对不超过 60 秒的测试，使用有符号位移 `|∫v_ms dt| ≤ 2 cm` 判断；
+更长的测试按积分位移速率判断。T33 的前 30 秒是学习期，正式位置判据
+只对 `trim_int` 收敛后的稳态窗口生效。
 
 这些判据是工程门禁，不是控制理论定理。修改阈值时应当同时更新测试和交接记录。
 
@@ -216,6 +218,7 @@ RobotDebugStation.Mcp.exe --mcp-stdio
 `health_check` 和 `analyze_csv` 都返回 `lqr_trend`，其中包括：
 
 - 当前 `x_pos_mm`；
+- 有符号积分位移、路径长和位移速率；
 - 近 10 秒斜率；
 - 2 cm 越界时间；
 - 发散标志；

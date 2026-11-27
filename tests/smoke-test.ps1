@@ -28,7 +28,7 @@ $responses = @($lines | ForEach-Object { $_ | ConvertFrom-Json })
 
 if ($responses.Count -lt 6) { throw "Expected 6 MCP responses, got $($responses.Count)." }
 if ($responses[0].result.serverInfo.name -ne "robot-debug-station") { throw "initialize failed." }
-if ($responses[0].result.serverInfo.version -ne "0.3.0") { throw "Unexpected MCP version: $($responses[0].result.serverInfo.version)" }
+if ($responses[0].result.serverInfo.version -ne "0.3.1") { throw "Unexpected MCP version: $($responses[0].result.serverInfo.version)" }
 if ($responses[1].result.tools.Count -lt 6) { throw "tools/list returned too few tools." }
 if ($responses[2].result.resources.Count -lt 3) { throw "resources/list returned too few resources." }
 
