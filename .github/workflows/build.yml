@@ -1,0 +1,24 @@
+name: build-and-test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build GUI and MCP
+        shell: powershell
+        run: .\Build.ps1
+
+      - name: MCP smoke test
+        shell: powershell
+        run: .\tests\smoke-test.ps1 -McpExe .\dist\RobotDebugStation\RobotDebugStation.Mcp.exe
+
+      - name: Protocol compatibility test
+        shell: powershell
+        run: .\tests\protocol-regression.ps1 -Exe .\dist\RobotDebugStation\RobotDebugStation.exe

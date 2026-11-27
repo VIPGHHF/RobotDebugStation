@@ -6,6 +6,8 @@
 
 项目地址：<https://github.com/VIPGHHF/RobotDebugStation>
 
+[![build-and-test](https://github.com/VIPGHHF/RobotDebugStation/actions/workflows/build.yml/badge.svg)](https://github.com/VIPGHHF/RobotDebugStation/actions/workflows/build.yml)
+
 ![Robot Debug Station 0.3.1](docs/robot_debug_station_0.3.1.png)
 
 ## 为什么做这个工具
@@ -276,6 +278,8 @@ tests\                         协议、MCP、LQR 和渲染回归
 ## 第三方与许可
 
 本项目源码使用 [MIT License](LICENSE)。
+
+贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 界面中的 Fluent Emoji 3D 图标来自
 [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji)，
