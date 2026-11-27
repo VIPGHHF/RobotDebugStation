@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+dist/
+*.zip
+
+# Local editor and OS files
+.vs/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local session and capture output
+captures/
+Sessions/
+Plots/
+*.user
+*.suo
+
+# Internal development handoffs are intentionally not part of the public repo
+WORKBUDDY_HANDOFF.md
+CODEX_HANDOFF_*.md

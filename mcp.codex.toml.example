@@ -1,0 +1,4 @@
+[mcp_servers.robot_debug_station]
+command = 'C:/PATH/TO/RobotDebugStation/dist/RobotDebugStation/RobotDebugStation.Mcp.exe'
+args = ['--mcp-stdio']
+startup_timeout_sec = 20

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "robot-debug-station": {
+      "command": "C:/PATH/TO/RobotDebugStation/dist/RobotDebugStation/RobotDebugStation.Mcp.exe",
+      "args": ["--mcp-stdio"],
+      "env": {}
+    }
+  }
+}
