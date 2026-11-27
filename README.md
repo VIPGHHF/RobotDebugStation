@@ -281,6 +281,8 @@ tests\                         协议、MCP、LQR 和渲染回归
 
 贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+版本记录见 [CHANGELOG.md](CHANGELOG.md)。
+
 界面中的 Fluent Emoji 3D 图标来自
 [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji)，
 按 MIT License 使用，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
